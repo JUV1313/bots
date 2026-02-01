@@ -1,1 +1,30 @@
-curl -fsSL https://openclaw.ai/install.sh | bash
+name: openclaw-ci
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+
+jobs:
+  install-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install OpenClaw CLI (non-interactive)
+        run: |
+          curl -fsSL https://openclaw.ai/install.sh | bash -s -- \
+            --no-prompt \
+            --no-onboard \
+            --install-method npm
+
+      - name: Verify install
+        run: |
+          openclaw --version
+          openclaw doctor --non-interactive
